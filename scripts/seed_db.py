@@ -1,5 +1,6 @@
 import asyncio
 import os
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -14,6 +15,9 @@ from src.services.beer_cap_facade import BeerCapFacade
 from src.storage.minio.minio_client import MinioClientWrapper
 
 IMAGE_DIR = Path("data/images")
+# The date migration 0005 gave these caps; it runs before the seeding, so it can't
+# reach them here.
+COLLECTED_DATE = date(2026, 1, 1)
 
 
 async def seed_beer_caps(
@@ -45,7 +49,9 @@ async def seed_beer_caps(
                         filename = cap["file_name"]
                         variant = cap.get("variant")
                         cap_schema = BeerCapCreateSchema(
-                            filename=filename, variant_name=variant
+                            filename=filename,
+                            variant_name=variant,
+                            collected_date=COLLECTED_DATE,
                         )
                         image_path = IMAGE_DIR / filename
 
