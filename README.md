@@ -22,6 +22,32 @@ The API will be available at `http://localhost:8000`.
 
 Use `docker compose ps` to view container health states.
 
+## Live
+
+Runs on delphi (setup notes: the `home-server` repo) as compose project `beercaps`, from
+`/srv/beer-caps`: this repo in `api/`, beer-cap-frontend in `web/`, secrets in
+`.env` (`deploy/.env.example`). A Cloudflare Tunnel serves
+`api.`, `caps.` and `files.jakubmaca.com`; no ports are published.
+
+Merge to `master`, then on delphi:
+
+```bash
+/srv/beer-caps/api/deploy/deploy.sh
+```
+
+It pulls both repos, builds, migrates and waits until everything is healthy.
+**Never `down -v`** on project `beercaps`: that deletes the caps and photos.
+Backups are home-server's nightly job.
+
+A new, empty database is seeded with the first 103 caps once. The script can't
+resume: if it stops halfway, start again with an empty database and bucket.
+
+```bash
+cd /srv/beer-caps/api
+docker compose -p beercaps -f deploy/compose.yaml --env-file ../.env run --rm \
+  -v "$PWD/data/images:/app/data/images:ro" api python -m scripts.seed_db
+```
+
 ## Database Migrations
 
 The schema is managed with [Alembic](https://alembic.sqlalchemy.org/)
